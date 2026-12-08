@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorium HTML i CSS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Układ: wąska kolumna treści, w każdej sekcji kontrolki po lewej i podgląd na żywo po prawej (na telefonie jedno pod drugim). */
+:root{
+  --bg:#f3f5f7; --panel:#ffffff; --ink:#18212b; --muted:#566574; --line:#d9e0e6;
+  --accent:#0f766e; --accent-ink:#ffffff; --hot:#e8590c; --code-bg:#eef2f5; --ok:#15803d; --bad:#b91c1c;
+  --display:'Sora',system-ui,sans-serif; --body:'IBM Plex Sans',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1519; --panel:#172027; --ink:#e7edf1; --muted:#9bacb8; --line:#2b3944;
+    --accent:#2dd4bf; --accent-ink:#06211e; --hot:#fb923c; --code-bg:#0c1216; --ok:#4ade80; --bad:#f87171;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1519; --panel:#172027; --ink:#e7edf1; --muted:#9bacb8; --line:#2b3944;
+  --accent:#2dd4bf; --accent-ink:#06211e; --hot:#fb923c; --code-bg:#0c1216; --ok:#4ade80; --bad:#f87171;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
+a{color:var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header.top{padding:32px 0 8px}
+h1{font:700 clamp(1.7rem,4vw,2.5rem)/1.15 var(--display);margin:0 0 8px;text-wrap:balance}
+h2{font:700 1.4rem/1.2 var(--display);margin:0 0 4px;text-wrap:balance}
+h3{font:600 1rem var(--body);margin:0 0 6px}
+p{margin:0 0 10px}
+.lead{color:var(--muted);max-width:62ch}
+nav.toc{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0;margin-top:12px}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:.85rem;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);color:var(--accent)}
+section.lab{padding:34px 0 8px;scroll-margin-top:56px}
+.sub{color:var(--muted);margin-bottom:14px;max-width:70ch}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.card>h3{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.controls{display:grid;gap:10px}
+.ctl{display:grid;grid-template-columns:minmax(0,9.5rem) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:.9rem}
+.ctl output{font:500 .8rem var(--mono);color:var(--muted);min-width:3.2em;text-align:right}
+select,input[type=text],input[type=number],textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0;width:100%}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=color]{width:44px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px;background:none}
+label.chk{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer}
+label.chk input{margin-top:4px;accent-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+pre.code{margin:10px 0 0;padding:10px 12px;background:var(--code-bg);border-radius:8px;overflow-x:auto;font:400 .82rem/1.5 var(--mono);white-space:pre;tab-size:2}
+textarea.code{font:400 .82rem/1.5 var(--mono);background:var(--code-bg);min-height:230px;resize:vertical;white-space:pre;overflow:auto}
+.preview{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:auto;min-height:120px}
+.note{margin-top:10px;padding:8px 10px;border-left:4px solid var(--accent);background:var(--code-bg);border-radius:0 8px 8px 0;font-size:.9rem}
+.note b{color:var(--accent)}
+button{font:600 .9rem var(--body);cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{font:500 .8rem var(--mono);padding:4px 9px}
+.chips button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.badge{display:inline-block;font:600 .8rem var(--mono);padding:3px 9px;border-radius:999px;background:var(--accent);color:var(--accent-ink)}
+.rows{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+table.cmp{width:100%;border-collapse:collapse;font-size:.9rem}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+table.cmp th{color:var(--muted);font-weight:600}
+.tablewrap{overflow-x:auto}
+.q{padding:14px 0;border-bottom:1px solid var(--line)}
+.q:last-child{border-bottom:0}
+.q .opts{display:grid;gap:6px;margin-top:8px}
+.q .opts button{text-align:left;font-weight:500}
+.q .opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--panel))}
+.q .opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--panel))}
+.q .why{display:none;margin-top:8px;font-size:.9rem;color:var(--muted)}
+.q.done .why{display:block}
+.score{font:700 1.2rem var(--display)}
+footer{padding:36px 0 60px;color:var(--muted);font-size:.9rem}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>Laboratorium HTML i CSS</h1>
+    <p class="lead">Powtórzenie w praktyce. W każdej sekcji zmieniasz ustawienia albo kod i od razu widzisz efekt w podglądzie. Na końcu jest quiz z natychmiastową odpowiedzią.</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Spis sekcji">
+  <div class="wrap">
+    <a href="#html">HTML na żywo</a>
+    <a href="#css-spec">Kto wygrywa</a>
+    <a href="#css-bledy">Błędy w CSS</a>
+    <a href="#selektory">Selektory</a>
+    <a href="#box">Model pudełkowy</a>
+    <a href="#styl">Tekst i kolory</a>
+    <a href="#pseudo">Pseudo</a>
+    <a href="#position">Position</a>
+    <a href="#flex">Flexbox</a>
+    <a href="#grid">Grid</a>
+    <a href="#quiz">Quiz</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1. HTML -->
+<section class="lab" id="html">
+  <h2>1. HTML na żywo</h2>
+  <p class="sub">Zmień kod po lewej. Podgląd odświeża się przy każdym znaku. Spróbuj zmienić <code>&lt;h1&gt;</code> na <code>&lt;h3&gt;</code>, dopisać <code>&lt;mark&gt;</code> albo rozwinąć <code>&lt;details&gt;</code>.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Kod HTML <button id="html-reset" type="button">Przywróć</button></h3>
+      <label for="html-src" class="tag">edytuj</label>
+      <textarea id="html-src" class="code" spellcheck="false"></textarea>
+    </div>
+    <div class="card">
+      <h3>Podgląd <span class="tag">wynik</span></h3>
+      <div class="preview" id="html-out"></div>
+      <div class="note"><b>Zapamiętaj:</b> <code>alt</code> w obrazku, <code>label for</code> = <code>id</code> pola, <code>type="email"</code> (nie <code>mail</code>), jeden <code>&lt;h1&gt;</code> na stronie.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Specyficzność -->
+<section class="lab" id="css-spec">
+  <h2>2. Który styl wygra?</h2>
+  <p class="sub">Włączaj i wyłączaj reguły. Jeden akapit dostaje kolor z kilku miejsc naraz. Siła: styl inline, potem <code>#id</code>, potem <code>.klasa</code>, potem <code>znacznik</code>. Przy równej sile wygrywa późniejsza reguła.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Reguły</h3>
+      <div class="controls">
+        <label class="chk"><input type="checkbox" id="sp-p1" checked> <span><code>p { color: blue; }</code> (znacznik)</span></label>
+        <label class="chk"><input type="checkbox" id="sp-p2"> <span><code>p { color: purple; }</code> (znacznik, zapisana później)</span></label>
+        <label class="chk"><input type="checkbox" id="sp-cl" checked> <span><code>.test { color: green; }</code> (klasa)</span></label>
+        <label class="chk"><input type="checkbox" id="sp-id"> <span><code>#unikat { color: orange; }</code> (id)</span></label>
+        <label class="chk"><input type="checkbox" id="sp-in"> <span><code>style="color: red"</code> (inline)</span></label>
+      </div>
+      <pre class="code" id="sp-code"></pre>
+    </div>
+    <div class="card">
+      <h3>Wynik <span class="tag">podgląd</span></h3>
+      <div class="preview" id="sp-out"></div>
+      <p style="margin-top:10px">Wygrywa: <span class="badge" id="sp-win">-</span></p>
+      <div class="note">Poprawny zapis akapitu: <code>&lt;p class="test" id="unikat"&gt;</code>. Klasa może się powtarzać, <code>id</code> musi być jedno na stronie.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Błędy -->
+<section class="lab" id="css-bledy">
+  <h2>3. Błędy w CSS, które nic nie zgłaszają</h2>
+  <p class="sub">Przeglądarka po cichu pomija niepoprawne reguły. Naprawiaj błędy po kolei i obserwuj kartę.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Napraw</h3>
+      <div class="controls">
+        <label class="chk"><input type="checkbox" id="er-1"> <span><code>colour</code> na <code>color</code></span></label>
+        <label class="chk"><input type="checkbox" id="er-2"> <span>dopisz brakujący średnik po <code>padding: 20px</code> (psuje też następną linię)</span></label>
+        <label class="chk"><input type="checkbox" id="er-3"> <span><code>1,2rem</code> na <code>1.2rem</code> (kropka, nie przecinek)</span></label>
+        <label class="chk"><input type="checkbox" id="er-4"> <span><code>.button</code> w CSS na <code>.btn</code> (tak jak w HTML)</span></label>
+        <label class="chk"><input type="checkbox" id="er-5"> <span><code>background-color= teal</code> na <code>background-color: teal</code></span></label>
+      </div>
+      <pre class="code" id="er-code"></pre>
+    </div>
+    <div class="card">
+      <h3>Podgląd <span class="tag">naprawiono: <span id="er-count">0</span>/5</span></h3>
+      <div class="preview" id="er-out"></div>
+      <div class="note"><b>Gdzie szukać:</b> F12, zakładka Elements pokazuje przekreślone lub pominięte style.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Selektory -->
+<section class="lab" id="selektory">
+  <h2>4. Tester selektorów</h2>
+  <p class="sub">Wpisz selektor albo kliknij gotowy. Pasujące elementy dostają pomarańczową ramkę.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Selektor</h3>
+      <input type="text" id="sel-in" value="p" aria-label="Selektor CSS" spellcheck="false">
+      <div class="chips" id="sel-chips"></div>
+      <p>Pasuje elementów: <span class="badge" id="sel-count">0</span> <span id="sel-err" style="color:var(--bad);font-size:.85rem"></span></p>
+      <pre class="code" id="sel-html"></pre>
+    </div>
+    <div class="card">
+      <h3>Strona <span class="tag">podświetlenie</span></h3>
+      <div class="preview" id="sel-out"></div>
+      <div class="note">Znacznik <code>p</code>, klasa <code>.karta</code>, id <code>#lead</code>, potomek <code>.karta p</code>, grupa <code>h1, h2</code>, atrybut <code>input[type="email"]</code>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Box -->
+<section class="lab" id="box">
+  <h2>5. Model pudełkowy</h2>
+  <p class="sub">Od środka: treść, <b>padding</b>, <b>border</b>, <b>margin</b>. Przesuwaj suwaki i patrz, jak rośnie pudełko. Przełącz <code>box-sizing</code> i porównaj szerokość.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Ustawienia</h3>
+      <div class="controls">
+        <div class="ctl"><label for="bx-m">margin</label><input type="range" id="bx-m" min="0" max="40" value="16"><output id="bx-mo"></output></div>
+        <div class="ctl"><label for="bx-b">border</label><input type="range" id="bx-b" min="0" max="20" value="6"><output id="bx-bo"></output></div>
+        <div class="ctl"><label for="bx-p">padding</label><input type="range" id="bx-p" min="0" max="40" value="20"><output id="bx-po"></output></div>
+        <div class="ctl"><label for="bx-s">box-sizing</label><select id="bx-s"><option>content-box</option><option>border-box</option></select><span></span></div>
+      </div>
+      <pre class="code" id="bx-code"></pre>
+      <p style="margin-top:10px">Szerokość całego pudełka z ramką: <span class="badge" id="bx-w"></span></p>
+    </div>
+    <div class="card">
+      <h3>Podgląd <span class="tag">pomarańczowy = margin, niebieski = padding</span></h3>
+      <div class="preview" id="bx-out"></div>
+      <div class="note"><b>Skrót:</b> <code>padding: 10px 20px;</code> to góra i dół 10, lewo i prawo 20. Przy <code>content-box</code> szerokość 200 px dotyczy tylko treści, a ramka i padding dochodzą z zewnątrz.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Styl -->
+<section class="lab" id="styl">
+  <h2>6. Tekst, kolory, ramki, cień</h2>
+  <p class="sub">Zmieniaj wartości i podglądaj kartę. Pod spodem masz gotowy kod do skopiowania w głowie.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Ustawienia</h3>
+      <div class="controls">
+        <div class="ctl"><label for="st-c">color</label><input type="color" id="st-c" value="#ffffff"><span></span></div>
+        <div class="ctl"><label for="st-bg">background-color</label><input type="color" id="st-bg" value="#0f766e"><span></span></div>
+        <div class="ctl"><label for="st-fs">font-size</label><input type="range" id="st-fs" min="12" max="32" value="18"><output id="st-fso"></output></div>
+        <div class="ctl"><label for="st-br">border-radius</label><input type="range" id="st-br" min="0" max="40" value="12"><output id="st-bro"></output></div>
+        <div class="ctl"><label for="st-sh">box-shadow</label><input type="range" id="st-sh" min="0" max="30" value="10"><output id="st-sho"></output></div>
+        <div class="ctl"><label for="st-al">text-align</label><select id="st-al"><option>left</option><option selected>center</option><option>right</option></select><span></span></div>
+        <div class="ctl"><label for="st-tt">text-transform</label><select id="st-tt"><option>none</option><option>uppercase</option><option>capitalize</option></select><span></span></div>
+        <div class="ctl"><label for="st-ff">font-family</label><select id="st-ff"><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="'Courier New', monospace">Courier New</option></select><span></span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Podgląd <span class="tag">wynik</span></h3>
+      <div class="preview" id="st-out"></div>
+      <pre class="code" id="st-code"></pre>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Pseudo -->
+<section class="lab" id="pseudo">
+  <h2>7. Pseudoklasy i pseudoelementy</h2>
+  <p class="sub">Pseudoklasa (<code>:</code>) opisuje stan lub pozycję elementu. Pseudoelement (<code>::</code>) dodaje wirtualny fragment.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Pseudoklasa na liście</h3>
+      <div class="chips" id="ps-chips"></div>
+      <div class="preview" id="ps-out1"></div>
+      <pre class="code" id="ps-code1"></pre>
+    </div>
+    <div class="card">
+      <h3>:hover i transition</h3>
+      <div class="ctl"><label for="ps-t">transition</label><input type="range" id="ps-t" min="0" max="1500" step="50" value="300"><output id="ps-to"></output></div>
+      <div class="preview" id="ps-out2" style="margin-top:8px"></div>
+      <p class="sub" style="margin:8px 0 0">Najedź kursorem (na telefonie dotknij) na przycisk.</p>
+      <pre class="code" id="ps-code2"></pre>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <h3>::before i ::after</h3>
+      <div class="grid2">
+        <div class="controls">
+          <div class="ctl"><label for="pe-w">pseudoelement</label><select id="pe-w"><option>::before</option><option>::after</option></select><span></span></div>
+          <div class="ctl"><label for="pe-c">content</label><input type="text" id="pe-c" value="od " spellcheck="false"><span></span></div>
+          <div class="ctl"><label for="pe-k">color</label><input type="color" id="pe-k" value="#e8590c"><span></span></div>
+          <pre class="code" id="pe-code"></pre>
+        </div>
+        <div>
+          <div class="preview" id="pe-out"></div>
+          <div class="note">Bez właściwości <code>content</code> pseudoelement się nie pokaże. Tekst z <code>content</code> nie jest w HTML, więc nie da się go zaznaczyć.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Position -->
+<section class="lab" id="position">
+  <h2>8. Position</h2>
+  <p class="sub">Pomarańczowe pudełko B zmienia sposób pozycjonowania. Zmieniaj <code>top</code> i <code>left</code>. Dla <code>sticky</code> przewiń szarą ramkę w podglądzie.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Ustawienia</h3>
+      <div class="chips" id="po-chips"></div>
+      <div class="controls">
+        <div class="ctl"><label for="po-t">top</label><input type="range" id="po-t" min="0" max="80" value="20"><output id="po-to"></output></div>
+        <div class="ctl"><label for="po-l">left</label><input type="range" id="po-l" min="0" max="120" value="30"><output id="po-lo"></output></div>
+        <label class="chk"><input type="checkbox" id="po-rel" checked> <span>ramka (rodzic) ma <code>position: relative</code></span></label>
+      </div>
+      <pre class="code" id="po-code"></pre>
+      <div class="note" id="po-note"></div>
+    </div>
+    <div class="card">
+      <h3>Podgląd <span class="tag">przerywana = rodzic, kropkowana = dziadek</span></h3>
+      <div class="preview" id="po-out"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Flexbox -->
+<section class="lab" id="flex">
+  <h2>9. Flexbox</h2>
+  <p class="sub">Układ w jednym wymiarze. Oś główna zależy od <code>flex-direction</code>. Elementy mają różną wysokość, żeby było widać <code>align-items</code>.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Kontener</h3>
+      <div class="controls">
+        <div class="ctl"><label for="fx-d">flex-direction</label><select id="fx-d"><option>row</option><option>row-reverse</option><option>column</option><option>column-reverse</option></select><span></span></div>
+        <div class="ctl"><label for="fx-j">justify-content</label><select id="fx-j"><option>flex-start</option><option>center</option><option>flex-end</option><option>space-between</option><option>space-around</option><option>space-evenly</option></select><span></span></div>
+        <div class="ctl"><label for="fx-a">align-items</label><select id="fx-a"><option>stretch</option><option>flex-start</option><option>center</option><option>flex-end</option></select><span></span></div>
+        <div class="ctl"><label for="fx-w">flex-wrap</label><select id="fx-w"><option>nowrap</option><option>wrap</option></select><span></span></div>
+        <div class="ctl"><label for="fx-g">gap</label><input type="range" id="fx-g" min="0" max="30" value="8"><output id="fx-go"></output></div>
+        <div class="ctl"><label for="fx-n">liczba elementów</label><input type="range" id="fx-n" min="1" max="9" value="4"><output id="fx-no"></output></div>
+      </div>
+      <h3 style="margin-top:14px">Element 2</h3>
+      <div class="controls">
+        <div class="ctl"><label for="fx-gr">flex-grow</label><select id="fx-gr"><option>0</option><option>1</option><option>2</option></select><span></span></div>
+        <div class="ctl"><label for="fx-as">align-self</label><select id="fx-as"><option>auto</option><option>flex-start</option><option>center</option><option>flex-end</option><option>stretch</option></select><span></span></div>
+        <div class="ctl"><label for="fx-or">order</label><select id="fx-or"><option>0</option><option>-1</option><option>5</option></select><span></span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Podgląd <span class="tag">element 2 jest wyróżniony</span></h3>
+      <div class="preview" id="fx-out"></div>
+      <pre class="code" id="fx-code"></pre>
+    </div>
+  </div>
+</section>
+
+<!-- 10. Grid -->
+<section class="lab" id="grid">
+  <h2>10. CSS Grid</h2>
+  <p class="sub">Układ w dwóch wymiarach. Zmień szablon kolumn, odstęp i szerokość kontenera. Szablon z <code>auto-fit</code> sam dopasowuje liczbę kolumn.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Siatka</h3>
+      <div class="controls">
+        <div class="ctl"><label for="gr-c">grid-template-columns</label><select id="gr-c">
+          <option value="repeat(3, 1fr)">repeat(3, 1fr)</option>
+          <option value="repeat(4, 1fr)">repeat(4, 1fr)</option>
+          <option value="1fr 2fr">1fr 2fr</option>
+          <option value="120px 1fr">120px 1fr</option>
+          <option value="repeat(auto-fit, minmax(90px, 1fr))">repeat(auto-fit, minmax(90px, 1fr))</option>
+        </select><span></span></div>
+        <div class="ctl"><label for="gr-g">gap</label><input type="range" id="gr-g" min="0" max="30" value="8"><output id="gr-go"></output></div>
+        <div class="ctl"><label for="gr-w">szerokość kontenera</label><input type="range" id="gr-w" min="40" max="100" value="100"><output id="gr-wo"></output></div>
+        <div class="ctl"><label for="gr-n">liczba elementów</label><input type="range" id="gr-n" min="2" max="12" value="8"><output id="gr-no"></output></div>
+        <div class="ctl"><label for="gr-s">element 1</label><select id="gr-s"><option value="auto">bez zmian</option><option value="span 2">grid-column: span 2</option><option value="1 / -1">grid-column: 1 / -1</option></select><span></span></div>
+        <div class="ctl"><label for="gr-i">place-items</label><select id="gr-i"><option>stretch</option><option>start</option><option>center</option><option>end</option></select><span></span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Podgląd <span class="tag">wynik</span></h3>
+      <div class="preview" id="gr-out"></div>
+      <pre class="code" id="gr-code"></pre>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <h3>Układ strony z grid-template-areas</h3>
+      <div class="grid2">
+        <div class="controls">
+          <div class="chips" id="ar-chips"></div>
+          <pre class="code" id="ar-code"></pre>
+        </div>
+        <div class="preview" id="ar-out"></div>
+      </div>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <h3>Flexbox czy Grid?</h3>
+      <div class="tablewrap">
+      <table class="cmp">
+        <tr><th>Cecha</th><th>Flexbox</th><th>Grid</th></tr>
+        <tr><td>Wymiary</td><td>jeden: rząd albo kolumna</td><td>dwa: wiersze i kolumny naraz</td></tr>
+        <tr><td>Punkt wyjścia</td><td>zawartość elementów</td><td>układ (siatka)</td></tr>
+        <tr><td>Osie</td><td>zależą od <code>flex-direction</code></td><td>stałe: <code>justify</code> poziomo, <code>align</code> pionowo</td></tr>
+        <tr><td>Rozmiar</td><td><code>flex-grow/shrink/basis</code></td><td><code>fr</code>, <code>minmax()</code>, <code>span</code></td></tr>
+        <tr><td>Typowe użycie</td><td>menu, przyciski, rząd kart, centrowanie</td><td>układ strony, galerie, kalendarze</td></tr>
+      </table>
+      </div>
+      <div class="note"><b>Reguła:</b> jedna linia elementów to flexbox, wiersze i kolumny naraz to grid. Najlepiej oba: grid jako szkielet, flexbox w komórkach.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 11. Quiz -->
+<section class="lab" id="quiz">
+  <h2>11. Quiz</h2>
+  <p class="sub">Kliknij odpowiedź. Poprawność i wyjaśnienie pojawiają się od razu.</p>
+  <div class="card">
+    <p>Wynik: <span class="score" id="qz-score">0 / 0</span> <button type="button" id="qz-reset">Zacznij od nowa</button></p>
+    <div id="qz-list"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">Podglądy używają prawdziwego HTML i CSS przeglądarki. Zmieniaj, psuj i naprawiaj, bo tak uczy się najszybciej.</div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(s){ return document.querySelector(s); };
+  var BASE = '.stage{font:15px/1.5 Arial,sans-serif;color:#1f2937;background:#fff;padding:14px}*{box-sizing:border-box}';
+
+  // Podgląd w shadow DOM: style z podglądu nie wyciekają na stronę.
+  function mount(host, html, css, noBase){
+    var root = host.shadowRoot || host.attachShadow({mode:'open'});
+    root.innerHTML = '<style>:host{display:block}' + (noBase ? '' : BASE) + (css||'') + '</style>' + html;
+    return root;
+  }
+  function bind(ids, fn){
+    ids.forEach(function(id){
+      var el = $('#'+id);
+      el.addEventListener('input', fn);
+      el.addEventListener('change', fn);
+    });
+    fn();
+  }
+  function out(id, text){ $('#'+id).textContent = text; }
+  function chips(boxId, items, onPick, start){
+    var box = $('#'+boxId);
+    items.forEach(function(it, i){
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = it; b.setAttribute('aria-pressed', i===(start||0) ? 'true':'false');
+      b.addEventListener('click', function(){
+        box.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+        b.setAttribute('aria-pressed','true'); onPick(it);
+      });
+      box.appendChild(b);
+    });
+    onPick(items[start||0]);
+  }
+
+  /* 1. HTML */
+  var htmlStart = [
+    '<h1>Klub szachowy</h1>',
+    '<nav><a href="#">O nas</a> | <a href="#">Turnieje</a> | <a href="#">Kontakt</a></nav>',
+    '<p>Najbliższy turniej: <time datetime="2026-12-12">12 grudnia</time>, start o <mark>15:30</mark>, sala 12 (60 m<sup>2</sup>).</p>',
+    '<p>Punktacja: <code>P = 3W + R</code>. Nagroda dla <abbr title="Most Valuable Player">MVP</abbr>.</p>',
+    '<table>',
+    '  <caption>Harmonogram</caption>',
+    '  <tr><th>Godzina</th><th>Wydarzenie</th></tr>',
+    '  <tr><td>15:30</td><td>Otwarcie</td></tr>',
+    '  <tr><td>16:00</td><td>Faza grupowa</td></tr>',
+    '</table>',
+    '<details><summary>Ile osób liczy drużyna?</summary>Trzy osoby.</details>',
+    '<form>',
+    '  <label for="imie">Imię</label>',
+    '  <input type="text" id="imie" name="imie">',
+    '  <label for="mail">E-mail</label>',
+    '  <input type="email" id="mail" name="mail">',
+    '  <button type="submit">Zapisz się</button>',
+    '</form>'
+  ].join('\n');
+  var htmlCss = 'h1{font-size:1.5rem;margin:0 0 6px}table{border-collapse:collapse;margin:8px 0}th,td{border:1px solid #9ca3af;padding:4px 10px}caption{font-weight:700;text-align:left}label{display:block;margin-top:6px}input{margin-bottom:4px}details{margin:8px 0}';
+  var ta = $('#html-src');
+  ta.value = htmlStart;
+  function htmlRender(){ mount($('#html-out'), '<div class="stage">' + ta.value + '</div>', htmlCss); }
+  ta.addEventListener('input', htmlRender);
+  $('#html-reset').addEventListener('click', function(){ ta.value = htmlStart; htmlRender(); });
+  htmlRender();
+  $('#html-out').shadowRoot.addEventListener('submit', function(e){ e.preventDefault(); });
+
+  /* 2. Specyficzność */
+  function spec(){
+    var on = function(id){ return $('#'+id).checked; };
+    var css = '', lines = [];
+    if(on('sp-p1')){ css += 'p{color:blue}'; lines.push('p { color: blue; }'); }
+    if(on('sp-p2')){ css += 'p{color:purple}'; lines.push('p { color: purple; }'); }
+    if(on('sp-cl')){ css += '.test{color:green}'; lines.push('.test { color: green; }'); }
+    if(on('sp-id')){ css += '#unikat{color:orange}'; lines.push('#unikat { color: orange; }'); }
+    var inl = on('sp-in') ? ' style="color:red"' : '';
+    mount($('#sp-out'), '<div class="stage"><p class="test" id="unikat"' + inl + '>Ten akapit dostaje kolor z kilku reguł naraz.</p></div>', css);
+    out('sp-code', (lines.join('\n') || '/* brak reguł */') + (inl ? '\n\n<p class="test" id="unikat" style="color: red">' : '\n\n<p class="test" id="unikat">'));
+    var win = 'żadna (kolor domyślny)';
+    if(on('sp-in')) win = 'inline: red';
+    else if(on('sp-id')) win = '#unikat: orange';
+    else if(on('sp-cl')) win = '.test: green';
+    else if(on('sp-p2')) win = 'p (późniejsza): purple';
+    else if(on('sp-p1')) win = 'p: blue';
+    out('sp-win', win);
+  }
+  bind(['sp-p1','sp-p2','sp-cl','sp-id','sp-in'], spec);
+
+  /* 3. Błędy */
+  function errs(){
+    var f = [1,2,3,4,5].map(function(i){ return $('#er-'+i).checked; });
+    var n = f.filter(Boolean).length; out('er-count', String(n));
+    var cls = f[3] ? '.btn' : '.button';
+    var css =
+      '.card {\n' +
+      '  ' + (f[0] ? 'color' : 'colour') + ': white;\n' +
+      '  background-color' + (f[4] ? ': ' : '= ') + 'teal;\n' +
+      '  padding: 20px' + (f[1] ? ';' : '') + '\n' +
+      '  margin: 12px;\n' +
+      '  font-size: ' + (f[2] ? '1.2rem' : '1,2rem') + ';\n' +
+      '  border-radius: 10px;\n' +
+      '}\n' +
+      cls + ' {\n  background: orange;\n  color: black;\n  padding: 6px 14px;\n  border: 0;\n  border-radius: 6px;\n}';
+    out('er-code', css);
+    mount($('#er-out'), '<div class="stage" style="background:#e5e7eb"><div class="card">Karta z tekstem<br><button class="btn">Przycisk</button></div></div>', css.replace(/\n/g,' '));
+  }
+  bind(['er-1','er-2','er-3','er-4','er-5'], errs);
+
+  /* 4. Selektory */
+  var selHtml =
+    '<div class="menu">\n  <ul>\n    <li class="aktywny">Start</li>\n    <li>Oferta</li>\n    <li>Kontakt</li>\n  </ul>\n</div>\n' +
+    '<h1>Tytuł</h1>\n<h2 class="podtytul">Podtytuł</h2>\n<p id="lead">Akapit z id</p>\n<p class="karta">Akapit z klasą</p>\n' +
+    '<div class="karta">\n  <p>Akapit w karcie</p>\n  <a href="#">link</a>\n</div>\n' +
+    '<input type="email" placeholder="e-mail">\n<input type="text" placeholder="imię">';
+  out('sel-html', selHtml);
+  var selRoot = mount($('#sel-out'), '<div class="stage">' + selHtml + '</div>',
+    'ul{margin:0 0 6px;padding-left:20px}h1,h2{margin:4px 0}.karta{padding:4px;border:1px dashed #cbd5e1;margin:4px 0}input{margin-right:6px}');
+  function selRun(){
+    var q = $('#sel-in').value.trim();
+    selRoot.querySelectorAll('.stage *').forEach(function(e){ e.style.outline=''; e.style.background=''; });
+    out('sel-err',''); out('sel-count','0');
+    if(!q) return;
+    try{
+      var m = selRoot.querySelectorAll(q);
+      var n = 0;
+      m.forEach(function(e){ if(e.closest('.stage')){ e.style.outline='3px solid #e8590c'; e.style.background='rgba(232,89,12,.12)'; n++; } });
+      out('sel-count', String(n));
+    }catch(err){ out('sel-err','niepoprawny selektor'); }
+  }
+  $('#sel-in').addEventListener('input', selRun);
+  chips('sel-chips', ['p','.karta','#lead','.karta p','h1, h2','li:first-child','li:nth-child(odd)','input[type="email"]','div > p','.menu li'], function(s){
+    $('#sel-in').value = s; selRun();
+  }, 0);
+
+  /* 5. Box */
+  function box(){
+    var m=+$('#bx-m').value, b=+$('#bx-b').value, p=+$('#bx-p').value, s=$('#bx-s').value;
+    out('bx-mo',m+'px'); out('bx-bo',b+'px'); out('bx-po',p+'px');
+    var css = '.b{width:200px;margin:'+m+'px;border:'+b+'px solid #1d4ed8;padding:'+p+'px;box-sizing:'+s+';background:#bfdbfe;}.c{background:#fff;padding:6px;text-align:center;font-weight:700}.o{background:#fed7aa;display:inline-block;min-width:100%}';
+    var root = mount($('#bx-out'), '<div class="stage"><div class="o"><div class="b" id="bb"><div class="c">treść</div></div></div></div>', css);
+    out('bx-code', '.b {\n  width: 200px;\n  margin: '+m+'px;\n  border: '+b+'px solid;\n  padding: '+p+'px;\n  box-sizing: '+s+';\n}');
+    out('bx-w', root.getElementById('bb').offsetWidth + ' px');
+  }
+  bind(['bx-m','bx-b','bx-p','bx-s'], box);
+
+  /* 6. Styl */
+  function styl(){
+    var c=$('#st-c').value, bg=$('#st-bg').value, fs=$('#st-fs').value, br=$('#st-br').value, sh=$('#st-sh').value, al=$('#st-al').value, tt=$('#st-tt').value, ff=$('#st-ff').value;
+    out('st-fso',fs+'px'); out('st-bro',br+'px'); out('st-sho',sh+'px');
+    var css = '.k{color:'+c+';background-color:'+bg+';font-size:'+fs+'px;border-radius:'+br+'px;box-shadow:0 '+sh+'px '+(sh*2)+'px rgba(0,0,0,.35);text-align:'+al+';text-transform:'+tt+';font-family:'+ff+';padding:24px;margin:10px}';
+    mount($('#st-out'), '<div class="stage" style="background:#f1f5f9"><div class="k">Dobra kawa i spokojny wieczór</div></div>', css);
+    out('st-code', '.k {\n  color: '+c+';\n  background-color: '+bg+';\n  font-size: '+fs+'px;\n  border-radius: '+br+'px;\n  box-shadow: 0 '+sh+'px '+(sh*2)+'px rgba(0,0,0,.35);\n  text-align: '+al+';\n  text-transform: '+tt+';\n  font-family: '+ff+';\n}');
+  }
+  bind(['st-c','st-bg','st-fs','st-br','st-sh','st-al','st-tt','st-ff'], styl);
+
+  /* 7. Pseudo */
+  var psSel = 'li:first-child';
+  function ps1(){
+    var css = 'ul{margin:0;padding-left:22px}li{padding:4px 8px;margin:2px 0}' + psSel + '{background:#fde68a;font-weight:700;color:#7c2d12}';
+    mount($('#ps-out1'), '<div class="stage"><ul><li>Espresso</li><li>Cappuccino</li><li>Herbata</li><li>Szarlotka</li><li>Sernik</li></ul></div>', css);
+    out('ps-code1', psSel + ' {\n  background: #fde68a;\n  font-weight: 700;\n}' + (psSel.indexOf('hover')>-1 ? '\n/* najedź kursorem na listę */' : ''));
+  }
+  chips('ps-chips', ['li:first-child','li:last-child','li:nth-child(odd)','li:nth-child(even)','li:nth-child(3)','li:hover'], function(s){ psSel = s; ps1(); }, 0);
+  function ps2(){
+    var t = +$('#ps-t').value; out('ps-to', t+' ms');
+    var css = '.btn{background:#0f766e;color:#fff;border:0;padding:12px 22px;border-radius:8px;font-size:16px;cursor:pointer;transition:all '+t+'ms}.btn:hover{background:#e8590c;transform:scale(1.12);box-shadow:0 8px 16px rgba(0,0,0,.3)}.btn:active{transform:scale(.96)}';
+    mount($('#ps-out2'), '<div class="stage" style="text-align:center;padding:30px"><button class="btn" type="button">Najedź na mnie</button></div>', css);
+    out('ps-code2', '.btn { transition: all '+t+'ms; }\n.btn:hover {\n  background: #e8590c;\n  transform: scale(1.12);\n}\n.btn:active { transform: scale(.96); }');
+  }
+  bind(['ps-t'], ps2);
+  function pe(){
+    var w=$('#pe-w').value, c=$('#pe-c').value, k=$('#pe-k').value;
+    var cEsc = c.replace(/\\/g,'\\\\').replace(/"/g,'\\"');
+    var css = '.cena{font-size:22px;font-weight:700}.cena'+w+'{content:"'+cEsc+'";color:'+k+'}';
+    mount($('#pe-out'), '<div class="stage" style="text-align:center;padding:26px"><span class="cena">12 zł</span></div>', css);
+    out('pe-code', '.cena'+w+' {\n  content: "'+cEsc+'";\n  color: '+k+';\n}');
+  }
+  bind(['pe-w','pe-c','pe-k'], pe);
+
+  /* 8. Position */
+  var poVal = 'relative';
+  var poNotes = {
+    'static':'Domyślna wartość. Właściwości top i left są ignorowane.',
+    'relative':'Przesuwa element względem jego własnego miejsca. Miejsce w układzie zostaje zajęte.',
+    'absolute':'Wypada z układu i liczy się od najbliższego przodka z position. Odznacz relative przy ramce i zobacz różnicę.',
+    'sticky':'Zachowuje się jak zwykły, a przy przewijaniu przykleja się na wysokości top. Przewiń ramkę w podglądzie.'
+  };
+  function po(){
+    var t=+$('#po-t').value, l=+$('#po-l').value, rel=$('#po-rel').checked;
+    out('po-to',t+'px'); out('po-lo',l+'px');
+    var css = '.outer{position:relative;padding:24px;border:2px dotted #94a3b8;background:#f8fafc}'+
+      '.w{height:230px;overflow:auto;border:2px dashed #475569;padding:8px;background:#fff;position:'+(rel?'relative':'static')+'}'+
+      '.k{height:44px;background:#e5e7eb;margin-bottom:8px;display:flex;align-items:center;justify-content:center;color:#475569}'+
+      '.t{width:150px;background:#e8590c;color:#fff;padding:10px;font-weight:700;margin-bottom:8px;position:'+poVal+';top:'+t+'px;left:'+l+'px;z-index:2;box-shadow:0 4px 10px rgba(0,0,0,.25)}';
+    var html = '<div class="stage" style="padding:8px"><div class="outer"><div class="w"><div class="k">A</div><div class="t">B (cel)</div><div class="k">C</div><div class="k">D</div><div class="k">E</div><div class="k">F</div><div class="k">G</div><div class="k">H</div></div></div></div>';
+    mount($('#po-out'), html, css);
+    out('po-code', '.t {\n  position: '+poVal+';\n  top: '+t+'px;\n  left: '+l+'px;\n}' + (poVal==='absolute' ? '\n.w { position: '+(rel?'relative':'static')+'; }' : ''));
+    $('#po-note').innerHTML = '<b>' + poVal + ':</b> ' + poNotes[poVal];
+  }
+  chips('po-chips', ['static','relative','absolute','sticky'], function(v){ poVal = v; po(); }, 1);
+  bind(['po-t','po-l','po-rel'], po);
+
+  /* 9. Flexbox */
+  var heights = [50,80,36,64,44,72,40,58,48];
+  function fx(){
+    var d=$('#fx-d').value, j=$('#fx-j').value, a=$('#fx-a').value, w=$('#fx-w').value, g=+$('#fx-g').value, n=+$('#fx-n').value;
+    var gr=$('#fx-gr').value, as=$('#fx-as').value, or=$('#fx-or').value;
+    out('fx-go',g+'px'); out('fx-no',String(n));
+    var colors=['#0f766e','#e8590c','#1d4ed8','#7c3aed','#be123c','#4d7c0f','#0e7490','#a16207','#475569'];
+    var items='';
+    for(var i=0;i<n;i++){
+      var extra = i===1 ? 'flex-grow:'+gr+';align-self:'+as+';order:'+or+';outline:3px solid #fbbf24;' : '';
+      var hh = (d.indexOf('column')>-1) ? '' : 'height:'+heights[i]+'px;';
+      var ww = (d.indexOf('column')>-1) ? 'width:'+(60+i*14)+'px;' : 'min-width:64px;padding:0 8px;';
+      var hcol = (d.indexOf('column')>-1) ? 'height:34px;' : '';
+      var hStretch = (a==='stretch' && d.indexOf('column')===-1) ? '' : hh;
+      items += '<div style="background:'+colors[i]+';color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;'+hStretch+ww+hcol+extra+'">'+(i+1)+'</div>';
+    }
+    var cont = 'display:flex;flex-direction:'+d+';justify-content:'+j+';align-items:'+a+';flex-wrap:'+w+';gap:'+g+'px;';
+    var wrapH = d.indexOf('column')>-1 ? 'height:300px;' : 'min-height:170px;';
+    var cWidth = w==='wrap' && d.indexOf('column')===-1 ? 'width:260px;' : '';
+    mount($('#fx-out'), '<div class="stage"><div style="'+cont+wrapH+cWidth+'background:#e2e8f0;border:2px dashed #94a3b8;padding:6px">'+items+'</div></div>', '');
+    out('fx-code', '.kontener {\n  display: flex;\n  flex-direction: '+d+';\n  justify-content: '+j+';\n  align-items: '+a+';\n  flex-wrap: '+w+';\n  gap: '+g+'px;\n}\n.element-2 {\n  flex-grow: '+gr+';\n  align-self: '+as+';\n  order: '+or+';\n}');
+  }
+  bind(['fx-d','fx-j','fx-a','fx-w','fx-g','fx-n','fx-gr','fx-as','fx-or'], fx);
+
+  /* 10. Grid */
+  function gr(){
+    var c=$('#gr-c').value, g=+$('#gr-g').value, w=+$('#gr-w').value, n=+$('#gr-n').value, s=$('#gr-s').value, pi=$('#gr-i').value;
+    out('gr-go',g+'px'); out('gr-wo',w+'%'); out('gr-no',String(n));
+    var colors=['#0f766e','#e8590c','#1d4ed8','#7c3aed','#be123c','#4d7c0f','#0e7490','#a16207','#475569','#0f766e','#e8590c','#1d4ed8'];
+    var items='';
+    for(var i=0;i<n;i++){
+      var st = (i===0 && s!=='auto') ? 'grid-column:'+s+';' : '';
+      var hh = (pi==='stretch') ? 'min-height:54px;' : 'height:'+(34+(i%3)*14)+'px;';
+      items += '<div style="background:'+colors[i]+';color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;'+hh+st+(i===0?'outline:3px solid #fbbf24;':'')+'">'+(i+1)+'</div>';
+    }
+    var css = 'display:grid;grid-template-columns:'+c+';gap:'+g+'px;place-items:'+pi+';width:'+w+'%;background:#e2e8f0;border:2px dashed #94a3b8;padding:6px;';
+    mount($('#gr-out'), '<div class="stage"><div style="'+css+'">'+items+'</div></div>', '');
+    out('gr-code', '.siatka {\n  display: grid;\n  grid-template-columns: '+c+';\n  gap: '+g+'px;\n  place-items: '+pi+';\n}' + (s!=='auto' ? '\n.element-1 { grid-column: '+s+'; }' : ''));
+  }
+  bind(['gr-c','gr-g','gr-w','gr-n','gr-s','gr-i'], gr);
+
+  var areas = {
+    'menu po lewej': {cols:'110px 1fr', ar:'"naglowek naglowek"\n    "menu tresc"\n    "stopka stopka"'},
+    'menu po prawej': {cols:'1fr 110px', ar:'"naglowek naglowek"\n    "tresc menu"\n    "stopka stopka"'},
+    'menu u góry': {cols:'1fr', ar:'"naglowek"\n    "menu"\n    "tresc"\n    "stopka"'}
+  };
+  function arRender(k){
+    var a = areas[k];
+    var css = '.s{display:grid;grid-template-columns:'+a.cols+';grid-template-areas:'+a.ar.replace(/\n\s*/g,' ')+';gap:8px;min-height:240px}.s>div{padding:10px;color:#fff;font-weight:700;border-radius:6px}.n{grid-area:naglowek;background:#0f766e}.m{grid-area:menu;background:#e8590c}.t{grid-area:tresc;background:#1d4ed8}.f{grid-area:stopka;background:#475569}';
+    mount($('#ar-out'), '<div class="stage"><div class="s"><div class="n">header</div><div class="m">nav</div><div class="t">main</div><div class="f">footer</div></div></div>', css);
+    out('ar-code', '.strona {\n  display: grid;\n  grid-template-columns: '+a.cols+';\n  grid-template-areas:\n    '+a.ar+';\n}\nheader { grid-area: naglowek; }\nnav    { grid-area: menu; }\nmain   { grid-area: tresc; }\nfooter { grid-area: stopka; }');
+  }
+  chips('ar-chips', Object.keys(areas), arRender, 0);
+
+  /* 11. Quiz */
+  var QZ = [
+    {q:'Który styl wygra: p, .klasa, #id czy style=""?', o:['p','.klasa','#id','style="" (inline)'], a:3, e:'Kolejność siły: inline > #id > .klasa > znacznik.'},
+    {q:'Który zapis jest poprawny w CSS?', o:['font-size = 18px;','font-size: 18px;','fontsize: 18px;','font-size; 18px;'], a:1, e:'Po nazwie właściwości jest dwukropek, a deklarację kończy średnik.'},
+    {q:'Co zrobi przeglądarka z regułą font-size: 1,2rem?', o:['Użyje 1.2rem','Zgłosi błąd w konsoli','Po cichu pominie tę regułę','Użyje 12rem'], a:2, e:'Niepoprawne wartości są pomijane bez komunikatu. Liczby dziesiętne piszemy z kropką.'},
+    {q:'Który element ma wartość id unikalną na całej stronie?', o:['class','id','oba','żaden'], a:1, e:'id musi być jedno na stronie, klasy można powtarzać i łączyć.'},
+    {q:'Czym różni się padding od margin?', o:['Padding to odstęp na zewnątrz ramki','Margin to odstęp wewnątrz ramki','Padding jest wewnątrz ramki, margin na zewnątrz','Niczym'], a:2, e:'Od środka: treść, padding, border, margin.'},
+    {q:'Czym jest pseudoelement?', o:['li:hover','p::before','a:visited','tr:nth-child(2)'], a:1, e:'Pseudoelement ma dwa dwukropki i tworzy wirtualny fragment, a ::before wymaga content.'},
+    {q:'Który position przykleja element przy przewijaniu?', o:['relative','absolute','sticky','static'], a:2, e:'sticky zachowuje się jak zwykły, a po osiągnięciu top przykleja się do krawędzi kontenera.'},
+    {q:'W flexboxie z flex-direction: row, za co odpowiada justify-content?', o:['Oś poprzeczną (pion)','Oś główną (poziom)','Zawijanie','Kolejność'], a:1, e:'justify-content rozmieszcza wzdłuż osi głównej, a align-items wyrównuje na poprzecznej.'},
+    {q:'Który zapis da 4 równe kolumny w gridzie?', o:['grid-template-columns: repeat(4, 1fr);','grid-columns: 4;','display: flex; columns: 4;','grid-template: 4;'], a:0, e:'repeat(4, 1fr) powtarza kolumnę o szerokości 1fr cztery razy.'},
+    {q:'Co robi grid-column: 1 / -1?', o:['Ukrywa element','Rozciąga element od pierwszej do ostatniej linii, czyli na całą szerokość','Przesuwa o 1 kolumnę wstecz','Daje odstęp 1px'], a:1, e:'Linie numerujemy od 1, a -1 oznacza ostatnią linię.'},
+    {q:'Który atrybut łączy label z polem formularza?', o:['label name = input name','label for = input id','label id = input class','label href'], a:1, e:'for w label musi być równe id pola, wtedy kliknięcie etykiety ustawia kursor w polu.'},
+    {q:'Do czego służy meta viewport?', o:['Do polskich znaków','Do ikony karty','Do poprawnego skalowania strony na telefonie','Do koloru tła'], a:2, e:'Bez meta viewport strona na telefonie jest pomniejszona i nie jest responsywna.'}
+  ];
+  var done = 0, good = 0;
+  function quiz(){
+    var list = $('#qz-list'); list.innerHTML = ''; done = 0; good = 0; upd();
+    QZ.forEach(function(item, qi){
+      var d = document.createElement('div'); d.className = 'q';
+      var p = document.createElement('div'); p.innerHTML = '<b>' + (qi+1) + '.</b> '; p.appendChild(document.createTextNode(item.q));
+      var o = document.createElement('div'); o.className = 'opts';
+      var why = document.createElement('div'); why.className = 'why'; why.textContent = item.e;
+      item.o.forEach(function(txt, oi){
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = txt;
+        b.addEventListener('click', function(){
+          if(d.classList.contains('done')) return;
+          d.classList.add('done'); done++;
+          var btns = o.querySelectorAll('button');
+          btns[item.a].classList.add('right');
+          if(oi === item.a){ good++; } else { b.classList.add('wrong'); }
+          upd();
+        });
+        o.appendChild(b);
+      });
+      d.appendChild(p); d.appendChild(o); d.appendChild(why); list.appendChild(d);
+    });
+  }
+  function upd(){ out('qz-score', good + ' / ' + done + ' (z ' + QZ.length + ')'); }
+  $('#qz-reset').addEventListener('click', quiz);
+  quiz();
+})();
+</script>
+</body>
+</html>
